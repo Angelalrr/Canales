@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - Canales.txt
+      - build_m3u.py
       - .github/workflows/build-m3u.yml
 
 jobs:
@@ -11,7 +12,24 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Show what's actually in the repo
+        run: |
+          echo "== PWD =="
+          pwd
+          echo "== git branch =="
+          git branch -a
+          echo "== git log =="
+          git log --oneline -3
+          echo "== ls -la raíz =="
+          ls -la
+          echo "== buscar build_m3u.py =="
+          find . -name "build_m3u.py" -not -path "./.git/*" || true
 
       - uses: actions/setup-python@v5
         with:
@@ -29,3 +47,4 @@ jobs:
           name: unificado-m3u
           path: unificado.m3u
           retention-days: 30
+          if-no-files-found: error
