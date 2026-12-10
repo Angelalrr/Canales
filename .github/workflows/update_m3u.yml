@@ -2,12 +2,11 @@ name: Actualizar Partidos M3U
 
 on:
   schedule:
-    # Corre cada 30 minutos (GitHub a veces lo retrasa unos mins en horas pico)
     - cron: '*/30 * * * *'
-  workflow_dispatch: # Permite ejecutarlo a mano desde la pestaña Actions
+  workflow_dispatch: # Permite correrlo a mano
 
 permissions:
-  contents: write # Necesario para que el bot pueda hacer commit al repo
+  contents: write # ESTO ES LO QUE FALTA EN EL TUYO
 
 jobs:
   build:
@@ -28,11 +27,17 @@ jobs:
       - name: Generar M3U
         run: python generar_m3u.py
 
-      - name: Hacer Commit y Push si hubo cambios
+      # ESTE PASO IMPRIME EN EL LOG LO QUE HIZO EL SCRIPT
+      - name: Ver qué generó el script (Debug)
         run: |
-          git config --local user.email "github-actions[bot]@users.noreply.github.com"
-          git config --local user.name "github-actions[bot]"
-          git add partidos.m3u
-          # Solo hace commit si el archivo cambió
-          git diff --staged --quiet || git commit -m "Auto-update M3U: $(date -u +'%Y-%m-%d %H:%M:%S UTC')"
-          git push
+          echo "--- Archivos en el directorio ---"
+          ls -la
+          echo "--- Primeras 10 líneas de partidos.m3u ---"
+          cat partidos.m3u || echo "El archivo NO EXISTE. El script falló."
+
+      - name: Commit y Push automático
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "Auto-update M3U [skip ci]"
+          file_pattern: "partidos.m3u"
+          branch: ${{ github.ref_name }}
