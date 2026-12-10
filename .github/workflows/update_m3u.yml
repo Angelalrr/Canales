@@ -1,0 +1,38 @@
+name: Actualizar Partidos M3U
+
+on:
+  schedule:
+    # Corre cada 30 minutos (GitHub a veces lo retrasa unos mins en horas pico)
+    - cron: '*/30 * * * *'
+  workflow_dispatch: # Permite ejecutarlo a mano desde la pestaña Actions
+
+permissions:
+  contents: write # Necesario para que el bot pueda hacer commit al repo
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Clonar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+
+      - name: Generar M3U
+        run: python generar_m3u.py
+
+      - name: Hacer Commit y Push si hubo cambios
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add partidos.m3u
+          # Solo hace commit si el archivo cambió
+          git diff --staged --quiet || git commit -m "Auto-update M3U: $(date -u +'%Y-%m-%d %H:%M:%S UTC')"
+          git push
